@@ -1,0 +1,34 @@
+[
+  {
+    "id": "POL-001-3.1-chunk001",
+    "doc_id": "POL-001",
+    "versao": "3.1",
+    "status": "vigente",
+    "secao": "3.2. Exceções ao prazo geral",
+    "snippet": "O cliente pode solicitar a devolução de mercadorias em até 7 dias úteis... Cargas perigosas NÃO são elegíveis..."
+  },
+  {
+    "id": "PROC-042-2.0-chunk004",
+    "doc_id": "PROC-042",
+    "versao": "2.0",
+    "status": "vigente",
+    "secao": "2. Fórmula de cálculo",
+    "snippet": "Frete especial para cargas acima de 500kg: valor base × multiplicador regional. Região Norte: 1.8..."
+  },
+  {
+    "id": "SLA-2024-2024.1-chunk001",
+    "doc_id": "SLA-2024",
+    "versao": "2024.1",
+    "status": "vigente",
+    "secao": "1. Classificação de clientes",
+    "snippet": "Cliente Gold — resposta em até 2h, resolução em até 24h."
+  },
+  {
+    "id": "FAQ-Atendimento-informal-chunk010",
+    "doc_id": "FAQ-Atendimento",
+    "versao": "informal",
+    "status": "nao_validado",
+    "secao": "Item 3",
+    "snippet": "Oficialmente não pode pelo processo padrão, mas já tiveram casos em que o pessoal de Riscos autorizou exceção."
+  }
+]

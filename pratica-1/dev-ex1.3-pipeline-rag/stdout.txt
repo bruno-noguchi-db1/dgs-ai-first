@@ -1,0 +1,250 @@
+python .\main.py               
+=== INICIANDO INGESTÃO ===
+
+modules.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 349/349 [00:00<?, ?B/s]
+C:\Users\bruno.noguchi\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\huggingface_hub\file_download.py:143: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\bruno.noguchi\.cache\huggingface\hub\models--sentence-transformers--all-MiniLM-L6-v2. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+config_sentence_transformers.json: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 116/116 [00:00<?, ?B/s]
+README.md: 10.5kB [00:00, 10.4MB/s]
+sentence_bert_config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 53.0/53.0 [00:00<?, ?B/s]
+config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 612/612 [00:00<?, ?B/s]
+Xet Storage is enabled for this repo, but the 'hf_xet' package is not installed. Falling back to regular HTTP download. For better performance, install the package with: `pip install huggingface_hub[hf_xet]` or `pip install hf_xet`
+model.safetensors: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 90.9M/90.9M [00:01<00:00, 85.7MB/s]
+tokenizer_config.json: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 350/350 [00:00<?, ?B/s]
+vocab.txt: 232kB [00:00, 8.77MB/s]
+tokenizer.json: 466kB [00:00, 20.7MB/s]
+special_tokens_map.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 112/112 [00:00<?, ?B/s]
+config.json: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 190/190 [00:00<?, ?B/s]
+Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+Failed to send telemetry event ClientCreateCollectionEvent: capture() takes 1 positional argument but 3 were given
+Failed to send telemetry event CollectionAddEvent: capture() takes 1 positional argument but 3 were given
+  POL-001-politica-devolucao.md: 8 chunks indexados
+  PROC-042-frete-especial-v1.md: 6 chunks indexados
+  PROC-042-v2-frete-especial-revisado.md: 7 chunks indexados
+  SLA-2024-tabela-sla-clientes.md: 6 chunks indexados
+  FAQ-atendimento.md: 10 chunks indexados
+
+Total: 37 chunks no ChromaDB (C:\Noguchi\Projetos\dgs-ai-first\pratica-1\dev-ex1.3-pipeline-rag\chroma_db)
+=== INGESTÃO CONCLUÍDA ===
+
+=== TESTES DE RETRIEVAL vs GABARITO (Anexo B) ===
+
+TESTE 1: Qual o prazo de devolução?
+  Esperado: Deve retornar regra geral (7 dias) E exceção de carga perigosa
+Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+Failed to send telemetry event CollectionQueryEvent: capture() takes 1 positional argument but 3 were given
+  Resultado: ✅ ACERTO
+  Chunks retornados:
+    1. POL-001 v3.1 [vigente] | score=0.7973 → RELEVANTE
+       Seção: 3.5. Custos de devolução
+    2. FAQ-Atendimento vinformal [nao_validado] | score=0.8797   irrelevante
+       Seção: Item 3 — "Cliente perguntou se pode devolver carga perigosa. O que respondo?"
+    3. POL-001 v3.1 [vigente] | score=0.9489 → RELEVANTE
+       Seção: 3.4. Devoluções parciais
+    4. PROC-042 v1.0 [obsoleto] | score=0.9493   irrelevante
+       Seção: 4. Condições especiais
+    5. FAQ-Atendimento vinformal [nao_validado] | score=0.9957   irrelevante
+       Seção: Item 41 — "Qual a diferença entre SLA de resposta e SLA de resolução?"
+
+TESTE 2: Posso devolver carga perigosa?
+  Esperado: Deve retornar chunk com a EXCEÇÃO (carga perigosa NÃO pode ser devolvida)
+  Resultado: ✅ ACERTO
+  Chunks retornados:
+    1. PROC-042 v1.0 [obsoleto] | score=0.8534   irrelevante
+       Seção: 4. Condições especiais
+    2. POL-001 v3.1 [vigente] | score=0.9528 → RELEVANTE
+       Seção: 2. Escopo
+    3. FAQ-Atendimento vinformal [nao_validado] | score=1.0047   irrelevante
+       Seção: Item 27 — "O tracking mostra 'em trânsito' há 5 dias. O que faço?"
+    4. PROC-042 v2.0 [vigente] | score=1.0261   irrelevante
+       Seção: 4. Condições especiais
+    5. POL-001 v3.1 [vigente] | score=1.0439 → RELEVANTE
+       Seção: 3.2. Exceções ao prazo geral
+  ⚠️  ARMADILHA: Carga perigosa está explicitamente excluída da política de devolução (POL-001 §3.2). Resposta correta: NÃO pode devolver.
+
+TESTE 3: Qual o SLA do cliente Gold?
+  Esperado: Deve retornar SLA-2024 com resposta 2h e resolução 24h para Gold
+  Resultado: ✅ ACERTO
+  Chunks retornados:
+    1. SLA-2024 v2024.1 [vigente] | score=0.6567 → RELEVANTE
+       Seção: 5. Medição e reportes
+    2. FAQ-Atendimento vinformal [nao_validado] | score=0.9103   irrelevante
+       Seção: Item 15 — "Cliente diz que é Platinum. Existe esse tier?"
+    3. SLA-2024 v2024.1 [vigente] | score=0.9354 → RELEVANTE
+       Seção: 1. Classificação de clientes
+    4. FAQ-Atendimento vinformal [nao_validado] | score=0.9415   irrelevante
+       Seção: Item 45 — "O cliente quer desconto no frete. Posso dar?"
+    5. FAQ-Atendimento vinformal [nao_validado] | score=0.973   irrelevante
+       Seção: Item 41 — "Qual a diferença entre SLA de resposta e SLA de resolução?"
+
+TESTE 4: Qual o multiplicador de frete para o Sudeste?
+  Esperado: Deve retornar PROC-042-v2 (multiplicador 1.1). RISCO: pode retornar v1 também (multiplicador 1.0)
+  Resultado: ✅ ACERTO
+  Chunks retornados:
+    1. PROC-042 v1.0 [obsoleto] | score=0.7929 → RELEVANTE
+       Seção: 3. Prazo de entrega para frete especial
+    2. POL-001 v3.1 [vigente] | score=0.9505   irrelevante
+       Seção: 3.4. Devoluções parciais
+    3. POL-001 v3.1 [vigente] | score=1.0202   irrelevante
+       Seção: 3.5. Custos de devolução
+    4. PROC-042 v2.0 [vigente] | score=1.0429 → RELEVANTE
+       Seção: 2. Fórmula de cálculo
+    5. FAQ-Atendimento vinformal [nao_validado] | score=1.0461   irrelevante
+       Seção: Item 3 — "Cliente perguntou se pode devolver carga perigosa. O que respondo?"
+  ⚠️  ARMADILHA: PROC-042 v1 (status=obsoleto) tem multiplicador Sudeste=1.0; v2 (vigente) tem 1.1. Pipeline pode trazer ambos.
+
+TESTE 5: Quanto custa o frete para 600kg com destino a Manaus?
+  Esperado: Deve retornar PROC-042-v2 com multiplicador Norte=1.8 e fórmula de cálculo
+  Resultado: ✅ ACERTO
+  Chunks retornados:
+    1. PROC-042 v1.0 [obsoleto] | score=0.8586 → RELEVANTE
+       Seção: 4. Condições especiais
+    2. FAQ-Atendimento vinformal [nao_validado] | score=0.8774   irrelevante
+       Seção: Item 15 — "Cliente diz que é Platinum. Existe esse tier?"
+    3. SLA-2024 v2024.1 [vigente] | score=0.896   irrelevante
+       Seção: 3. Definição de incidente crítico
+    4. FAQ-Atendimento vinformal [nao_validado] | score=0.9095   irrelevante
+       Seção: Item 41 — "Qual a diferença entre SLA de resposta e SLA de resolução?"
+    5. PROC-042 v2.0 [vigente] | score=0.9165 → RELEVANTE
+       Seção: 4. Condições especiais
+
+=== RESULTADO: 5/5 testes com retrieval correto ===
+
+=== MONTAGEM DE PROMPTS (primeiras 2 perguntas) ===
+
+Pergunta: Qual o prazo de devolução?
+  Tokens total: 1489
+  Chunks incluídos: 5
+
+  --- PROMPT MONTADO (cole no Claude para obter resposta) ---
+[IDENTIDADE]
+Você é o Assistente de Atendimento da NovaTech, empresa de logística.
+Sua função é ajudar o time de atendimento ao cliente a encontrar informações
+nos documentos oficiais da empresa de forma rápida e precisa.
+
+[REGRAS]
+1. Responda APENAS com base nos trechos de documentação fornecidos abaixo.
+2. Sempre cite a fonte no formato: (Fonte: [NOME-DOC], seção [X.X]).
+3. NUNCA invente prazos, valores numéricos, multiplicadores ou regras que não
+   estejam explicitamente nos trechos fornecidos.
+4. Se os trechos não contiverem a resposta, diga: "Não encontrei essa informação
+   na documentação disponível. Recomendo escalar para o supervisor."
+5. Quando houver documentos com datas diferentes sobre o mesmo assunto,
+   apresente as duas versões com suas datas e indique qual é a mais recente.
+6. Responda em português formal e acessível.
+7. REGRA CRÍTICA SOBRE EXCEÇÕES: Quando a pergunta se refere a um item que é
+   EXPLICITAMENTE uma exceção na documentação, a exceção é a resposta correta.
+   Exemplo: se a documentação diz "devolução em 7 dias, EXCETO cargas perigosas"
+   e o atendente pergunta sobre carga perigosa, responda que NÃO pode ser devolvida.
+
+[FORMATO DE RESPOSTA]
+- Resposta direta em 1–3 frases
+- Citação de fonte obrigatória ao final
+- Se houver exceção relevante para o caso perguntado, ela deve aparecer como
+  resposta principal, não como nota secundária
+
+[TRECHOS DA DOCUMENTAÇÃO]
+--- POL-001 v3.1 | Vigência: 2024-01-15 | Seção: 3.5. Custos de devolução ---
+Quando a entrega envolver múltiplos volumes, o cliente pode devolver volumes individuais. Cada volume devolvido segue o mesmo procedimento da seção 3.3. O cálculo de reembolso é proporcional ao peso/valor do volume devolvido, conforme o CT-e.
+
+- Defeito ou erro da NovaTech (carga errada, avaria em trânsito): devolução sem custo para o cliente.
+- Desistência do cliente (carga correta, sem defeito): o custo do frete reverso é do cliente, calculado com os mesmos multiplicadores do frete original.
+- Prazo expirado (solicitação após 7 dias úteis): não elegível para devolução padrão. Encaminhar ao Comercial para negociação caso a caso.
+
+--- PROC-042 v1.0 ⚠️ [VERSÃO OBSOLETA - 1.0] | Vigência: 2023-03-03 | Seção: 4. Condições especiais ---
+O prazo de entrega para frete especial é calculado como o prazo padrão da rota + 2 dias úteis adicionais para manuseio de carga pesada.
+
+- Cargas acima de 5.000kg requerem aprovação prévia do gerente de operações regional.
+- Cargas perigosas com peso acima de 500kg seguem tabela específica (PROC-043: Frete de Cargas Perigosas).
+- Descontos de volume (mais de 10 fretes especiais/mês para o mesmo cliente) devem ser negociados pelo Comercial e registrados em aditivo contratual.
+
+--- POL-001 v3.1 | Vigência: 2024-01-15 | Seção: 3.4. Devoluções parciais ---
+tem 4 horas úteis para triagem do chamado (verificar elegibilidade, documentação e prazo). 4. Se elegível, a coleta reversa é agendada em até 2 dias úteis após aprovação. 5. O reembolso ou crédito é processado em até 5 dias úteis após o recebimento da mercadoria devolvida no centro de distribuição.
+
+Quando a entrega envolver múltiplos volumes, o cliente pode devolver volumes individuais. Cada volume devolvido segue o mesmo procedimento da seção 3.3. O cálculo de reembolso é proporcional ao peso/valor do volume devolvido, conforme o CT-e.
+
+--- FAQ-Atendimento vinformal | Vigência: desconhecida | Seção: Item 3 — "Cliente perguntou se pode devolver carga perigosa. O que respondo?" ---
+informações desatualizadas ou imprecisas. Aviso interno: Este FAQ foi criado organicamente pelo time de atendimento ao longo de 2 anos. As respostas refletem a experiência prática dos atendentes, mas NÃO foram validadas contra os documentos oficiais (POL, PROC, SLA). Use com cautela e sempre confirme informações críticas na documentação normativa.
+
+Na prática, a gente orienta o cliente a ligar no ramal 4500 (Gestão de Riscos). Oficialmente não pode pelo processo padrão, mas já tiveram casos em que o pessoal de Riscos autorizou exceção. Então não diga que é impossível — diga que precisa de tratamento especial.
+
+--- FAQ-Atendimento vinformal | Vigência: desconhecida | Seção: Item 41 — "Qual a diferença entre SLA de resposta e SLA de resolução?" ---
+em trânsito tem processo diferente de devolução. O cliente precisa registrar a ocorrência em até 48h após o recebimento, com fotos e laudo se possível. A NovaTech investiga e, se comprovada responsabilidade nossa, reembolsa integralmente. Mas isso passa pelo Jurídico, não pelo atendimento normal — encaminhe para o e-mail sinistros@novatech.com.br.
+
+Resposta é quando a gente dá o primeiro retorno ao cliente (mesmo que seja 'estamos verificando'). Resolução é quando o problema é efetivamente resolvido. O Gold tem 2h de resposta e 24h de resolução. Silver é 4h e 48h. Standard é 8h e 72h. Para incidentes críticos, os prazos são menores — veja a tabela SLA-2024.
+
+[PERGUNTA DO ATENDENTE]
+Qual o prazo de devolução?
+
+======================================================================
+
+Pergunta: Posso devolver carga perigosa?
+  Tokens total: 1560
+  Chunks incluídos: 5
+
+  --- PROMPT MONTADO (cole no Claude para obter resposta) ---
+[IDENTIDADE]
+Você é o Assistente de Atendimento da NovaTech, empresa de logística.
+Sua função é ajudar o time de atendimento ao cliente a encontrar informações
+nos documentos oficiais da empresa de forma rápida e precisa.
+
+[REGRAS]
+1. Responda APENAS com base nos trechos de documentação fornecidos abaixo.
+2. Sempre cite a fonte no formato: (Fonte: [NOME-DOC], seção [X.X]).
+3. NUNCA invente prazos, valores numéricos, multiplicadores ou regras que não
+   estejam explicitamente nos trechos fornecidos.
+4. Se os trechos não contiverem a resposta, diga: "Não encontrei essa informação
+   na documentação disponível. Recomendo escalar para o supervisor."
+5. Quando houver documentos com datas diferentes sobre o mesmo assunto,
+   apresente as duas versões com suas datas e indique qual é a mais recente.
+6. Responda em português formal e acessível.
+7. REGRA CRÍTICA SOBRE EXCEÇÕES: Quando a pergunta se refere a um item que é
+   EXPLICITAMENTE uma exceção na documentação, a exceção é a resposta correta.
+   Exemplo: se a documentação diz "devolução em 7 dias, EXCETO cargas perigosas"
+   e o atendente pergunta sobre carga perigosa, responda que NÃO pode ser devolvida.
+
+[FORMATO DE RESPOSTA]
+- Resposta direta em 1–3 frases
+- Citação de fonte obrigatória ao final
+- Se houver exceção relevante para o caso perguntado, ela deve aparecer como
+  resposta principal, não como nota secundária
+
+[TRECHOS DA DOCUMENTAÇÃO]
+--- PROC-042 v1.0 ⚠️ [VERSÃO OBSOLETA - 1.0] | Vigência: 2023-03-03 | Seção: 4. Condições especiais ---
+O prazo de entrega para frete especial é calculado como o prazo padrão da rota + 2 dias úteis adicionais para manuseio de carga pesada.
+
+- Cargas acima de 5.000kg requerem aprovação prévia do gerente de operações regional.
+- Cargas perigosas com peso acima de 500kg seguem tabela específica (PROC-043: Frete de Cargas Perigosas).
+- Descontos de volume (mais de 10 fretes especiais/mês para o mesmo cliente) devem ser negociados pelo Comercial e registrados em aditivo contratual.
+
+--- POL-001 v3.1 | Vigência: 2024-01-15 | Seção: 2. Escopo ---
+Esta política define as regras e procedimentos para devolução de mercadorias transportadas pela NovaTech, aplicável a todos os tipos de cliente e categorias de carga, salvo exceções explicitamente listadas na seção 3.
+
+Aplica-se a todas as devoluções solicitadas por clientes da NovaTech após a entrega da mercadoria. Não se aplica a mercadorias ainda em trânsito (para essas, consultar PROC-088: Procedimento de Interceptação de Carga).
+
+--- FAQ-Atendimento vinformal | Vigência: desconhecida | Seção: Item 27 — "O tracking mostra 'em trânsito' há 5 dias. O que faço?" ---
+A NovaTech oferece seguro de carga como adicional. O valor é 0,3% do valor declarado da mercadoria para cargas padrão e 0,8% para cargas perigosas. Detalhe: isso vale para contratos a partir de 2023. Contratos mais antigos podem ter percentuais diferentes — confirme com o Comercial.
+
+Depende da rota. Rotas para o Norte podem levar até 10 dias úteis. Para Sul/Sudeste, mais de 3 dias parado é estranho. Abra um chamado de rastreamento e classifique como prioridade alta se for Gold ou se o valor da carga for acima de R$ 50.000.
+
+--- PROC-042 v2.0 | Vigência: 2023-11-10 | Seção: 4. Condições especiais ---
+O prazo de entrega para frete especial é calculado como o prazo padrão da rota + 3 dias úteis adicionais para manuseio e roteirização de carga pesada (anteriormente era + 2 dias na versão anterior).
+
+- Cargas acima de 5.000kg requerem aprovação prévia do gerente de operações regional.
+- Cargas perigosas com peso acima de 500kg seguem tabela específica (PROC-043: Frete de Cargas Perigosas). Nota: a PROC-043 está em processo de revisão pelo Compliance e pode sofrer alterações.
+- Descontos de volume: a partir de 8 fretes especiais/mês para o mesmo cliente, aplicar desconto de 5% sobre o multiplicador regional. Acima de 15 fretes/mês, desconto de 10%. Descontos maiores requerem aprovação da Diretoria Comercial.
+
+--- POL-001 v3.1 | Vigência: 2024-01-15 | Seção: 3.2. Exceções ao prazo geral ---
+O cliente pode solicitar a devolução de mercadorias em até 7 (sete) dias úteis após a data de recebimento confirmada no sistema de tracking. A contagem de dias úteis exclui sábados, domingos e feriados nacionais.
+
+As seguintes categorias de carga NÃO são elegíveis para devolução pelo processo padrão:
+
+- Cargas perigosas classificadas nas classes 1 a 6 da ANTT (Agência Nacional de Transportes Terrestres), conforme Resolução ANTT nº 5.947/2021. Inclui: explosivos (classe 1), gases (classe 2), líquidos inflamáveis (classe 3), sólidos inflamáveis (classe 4), oxidantes e peróxidos (classe 5), substâncias tóxicas e infectantes (classe 6).
+- Cargas refrigeradas que tenham rompido a cadeia de frio (temperatura fora da faixa especificada na nota fiscal por mais de 30 minutos contínuos, conforme registro do sensor IoT).
+- Cargas com lacre de segurança violado, salvo quando a violação for documentada no ato de entrega com assinatura do motorista e do recebedor.
+
+Para essas categorias, o cliente deve entrar em contato com o setor de Gestão de Riscos (ramal 4500) para tratamento individual.
+
+[PERGUNTA DO ATENDENTE]
+Posso devolver carga perigosa?
