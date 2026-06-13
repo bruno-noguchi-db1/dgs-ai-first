@@ -1,0 +1,85 @@
+node .\scripts\mcp-evidence.mjs   
+
+============================================================
+SERVER: filesystem — docs/novatech (read-only)
+CMD: npx -y @modelcontextprotocol/server-filesystem ./docs/novatech
+============================================================
+  [stderr] Secure MCP Filesystem Server running on stdio
+
+✓ Server inicializado: {"name":"secure-filesystem-server","version":"0.2.0"}
+  [stderr] Client does not support MCP Roots, using allowed directories set from server args: [
+  'C:\\Users\\bruno.noguchi\\Downloads\\Trilha DGS\\Cenario 2\\novatech-assistant\\docs\\novatech'
+]
+
+→ Enviando: tools/list
+  params: {}
+
+✓ Resposta (id=2): {"tools":[{"name":"read_file","title":"Read File (Deprecated)","description":"Read the complete contents of a file as text. DEPRECATED: Use read_text_file instead.","inputSchema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"path":{"type":"string"},"tail":{"description":"If provided, returns only the last N lines of the file","type":"number"},"head":{"descript...
+
+→ Enviando: tools/call
+  params: {"name":"list_directory","arguments":{"path":"./docs/novatech"}}
+
+✓ Resposta (id=3): {"content":[{"type":"text","text":"[FILE] FAQ-atendimento.md\n[FILE] POL-001-politica-devolucao.md\n[FILE] PROC-042-frete-especial-v1.md\n[FILE] PROC-042-v2-frete-especial-revisado.md\n[FILE] README.md\n[FILE] SLA-2024-tabela-sla-clientes.md"}],"structuredContent":{"content":"[FILE] FAQ-atendimento.md\n[FILE] POL-001-politica-devolucao.md\n[FILE] PROC-042-frete-especial-v1.md\n[FILE] PROC-042-v2-f...
+
+→ Enviando: tools/call
+  params: {"name":"read_file","arguments":{"path":"./docs/novatech/SLA-2024-tabela-sla-clientes.md"}}
+
+✓ Resposta (id=4): {"content":[{"type":"text","text":"# SLA-2024 — Tabela de SLA por Tipo de Cliente\n\n**Versão:** 2024.1\n**Última atualização:** 02/01/2024\n**Responsável:** Diretoria Comercial + Diretoria de Operações\n**Classificação:** Documento contratual — os SLAs listados aqui são compromissos formais com o cliente\n\n## 1. Classificação de clientes\n\nA NovaTech classifica seus clientes em 3 (três) tiers c...
+
+============================================================
+SERVER: filesystem — data/retrieval-corpus (read-only)
+CMD: npx -y @modelcontextprotocol/server-filesystem ./data/retrieval-corpus
+============================================================
+  [stderr] Secure MCP Filesystem Server running on stdio
+
+✓ Server inicializado: {"name":"secure-filesystem-server","version":"0.2.0"}
+  [stderr] Client does not support MCP Roots, using allowed directories set from server args: [
+  'C:\\Users\\bruno.noguchi\\Downloads\\Trilha DGS\\Cenario 2\\novatech-assistant\\data\\retrieval-corpus'
+]
+
+→ Enviando: tools/call
+  params: {"name":"list_directory","arguments":{"path":"./data/retrieval-corpus"}}
+
+✓ Resposta (id=2): {"content":[{"type":"text","text":"[FILE] chunks-novatech.md\n[FILE] README.md"}],"structuredContent":{"content":"[FILE] chunks-novatech.md\n[FILE] README.md"}}
+
+→ Enviando: tools/call
+  params: {"name":"search_files","arguments":{"path":"./data/retrieval-corpus","pattern":"devolu"}}
+
+✓ Resposta (id=3): {"content":[{"type":"text","text":"No matches found"}],"structuredContent":{"content":"No matches found"}}
+
+→ Enviando: tools/call
+  params: {"name":"read_file","arguments":{"path":"./data/retrieval-corpus/chunks-novatech.md"}}
+
+✓ Resposta (id=4): {"content":[{"type":"text","text":"# Anexo B — Chunks de Referência do Pipeline de RAG\n\n> **Nota para o participante:** Os chunks abaixo simulam o resultado do pipeline de RAG após processar a documentação da NovaTech (Anexo A). Eles representam os trechos que o Azure AI Search retornaria ao buscar por similaridade com a pergunta do atendente. Use estes chunks quando os exercícios pedirem simula...
+
+============================================================
+SERVER: git — histórico do repositório local
+CMD: uvx mcp-server-git --repository .
+============================================================
+
+✓ Server inicializado: {"name":"mcp-git","version":"1.27.2"}
+
+→ Enviando: tools/list
+  params: {}
+
+✓ Resposta (id=2): {"tools":[{"name":"git_status","description":"Shows the working tree status","inputSchema":{"properties":{"repo_path":{"title":"Repo Path","type":"string"}},"required":["repo_path"],"title":"GitStatus","type":"object"},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}},{"name":"git_diff_unstaged","description":"Shows changes in the working dire...
+
+→ Enviando: tools/call
+  params: {"name":"git_log","arguments":{"repo_path":".","max_count":5}}
+
+✓ Resposta (id=3): {"content":[{"type":"text","text":"Commit history:\nCommit: 'bbdd03aeecd7e349a2bfc93849e0552a0b766ac6'\nAuthor: <git.Actor \"Trilha AI First <trilha@db1.local>\">\nDate: 2026-06-09 18:13:30+00:00\nMessage: 'chore: starter repo (Anexo D) — estrutura + dados semeados dos Anexos A e B\\n'\n"}],"isError":false}
+
+→ Enviando: tools/call
+  params: {"name":"git_status","arguments":{"repo_path":"."}}
+
+✓ Resposta (id=4): {"content":[{"type":"text","text":"Repository status:\nOn branch master\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   .mcp/mcp.json\n\tmodified:   skills/artifact/create-integration-test.md\n\tmodified:   skills/artifact/create-rag-endpoint.md\n\tmodified:   s...
+
+============================================================
+SERVER: filesystem — docs/novatech (read-only enforcement test)
+CMD: npx -y @modelcontextprotocol/server-filesystem --read-only ./docs/novatech
+============================================================
+  [stderr] Error accessing directory C:\Users\bruno.noguchi\Downloads\Trilha DGS\Cenario 2\novatech-assistant\--read-only: Error: ENOENT: no such file or directory, stat 'C:\Users\bruno.noguchi\Downloads\Trilha 
+
+============================================================
+EVIDÊNCIA COMPLETA — todos os servers testados.
+============================================================
